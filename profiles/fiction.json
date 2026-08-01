@@ -1,0 +1,112 @@
+{
+  "schema_version": "1.0",
+  "profile": "fiction",
+  "name_zh": "虚构类（小说 / 剧本）",
+  "extends": "metrics.json",
+  "status": "MVP — F 系列阈值为初始估计值，尚未经大样本校准",
+  "notes": "本文件覆写 metrics.json。disable 列出的指标不再检测；override 按 id 覆盖阈值；add 为虚构专属新增指标。",
+
+  "disable": [
+    "anthropomorphism"
+  ],
+
+  "override": {
+    "em_dash_overuse": {
+      "thresholds": { "normal_max": 390, "warn_at": 600, "fail_at": 900 },
+      "healthy_per_1000_chars_max": 3.0,
+      "reason_zh": "对话中断、思绪跳转是正当用法，放宽至每千字 3 个"
+    },
+    "rule_of_three_overuse": {
+      "thresholds": { "normal_max": 700, "warn_at": 1000, "fail_at": 1400 },
+      "reason_zh": "排比在文学里是节奏工具，放宽约 2 倍"
+    },
+    "metaphor_domain_consistency": {
+      "targets": { "core_metaphors_max": 6, "image_domains_max": 5 },
+      "reason_zh": "文学容许更丰富的意象，但单一场景内仍须统一"
+    },
+    "plain_vs_vivid_ratio": {
+      "targets_pct": { "plain_baimiao": 50, "vivid_xuanran": 50 },
+      "reason_zh": "虚构类允许整段渲染；硬派推理可调高白描，言情古风可调高渲染"
+    },
+    "colon_density": {
+      "thresholds": { "normal_max": 600, "warn_at": 900, "fail_at": 1300 },
+      "reason_zh": "小说少用「标题：解释」结构，冒号本就该更少"
+    }
+  },
+
+  "add": [
+    {
+      "id": "cliche_somatic",
+      "rule": "F4",
+      "name_zh": "陈腐身体反应",
+      "scope": "book",
+      "detect": {
+        "type": "regex_count",
+        "regex": "心里一紧|心中一紧|心如刀绞|瞳孔一缩|不禁打了个寒颤|打了个寒颤|呼吸一滞|后背发凉|攥紧了?拳头|咬紧牙关|心头一震|眉头紧锁"
+      },
+      "thresholds": { "normal_max": 20, "warn_at": 40, "fail_at": 70 },
+      "fix_hint": "同一种反应全书≤2次；换成具体而非典型的反应——不是「手在抖」，是「钥匙插了三次才进锁孔」"
+    },
+    {
+      "id": "telling_not_showing",
+      "rule": "F2",
+      "name_zh": "情绪直述（告知而非呈现）",
+      "scope": "book",
+      "detect": {
+        "type": "regex_count",
+        "regex": "(感到|觉得|心中充满|内心充满|心里充满)[^。！？]{0,8}(悲伤|痛苦|愤怒|喜悦|快乐|失落|绝望|恐惧|焦虑|欣慰|激动)"
+      },
+      "thresholds": { "normal_max": 25, "warn_at": 50, "fail_at": 90 },
+      "fix_hint": "改成动作、身体细节或环境；快节奏段落可保留直述，不必每处展开"
+    },
+    {
+      "id": "generic_scene_opener",
+      "rule": "F3",
+      "name_zh": "万能场景开头",
+      "scope": "book",
+      "detect": {
+        "type": "regex_count",
+        "regex": "阳光透过[^。]{0,10}(洒|照)|微风轻轻(拂过|吹过)|空气中弥漫着|天空湛蓝|街道上人来人往|阳光明媚"
+      },
+      "thresholds": { "normal_max": 3, "warn_at": 8, "fail_at": 15 },
+      "fix_hint": "开场第一句必须只属于这个场景。检验：搬到另一本书的另一章还成立吗？成立就是废句"
+    },
+    {
+      "id": "adverb_heavy_action",
+      "rule": "F10",
+      "name_zh": "形容词过载的动作描写",
+      "scope": "sentence",
+      "detect": {
+        "type": "regex_count",
+        "regex": "(猛地|狠狠|快速地|用力地|急忙|连忙|迅速地)[^。！？]{0,12}(猛地|狠狠|快速地|用力地|急忙|连忙|迅速地)"
+      },
+      "thresholds": { "normal_max": 10, "warn_at": 25, "fail_at": 50 },
+      "fix_hint": "动作句里副词最多留一个；优先换更准确的动词（推→撞/顶/掀），而不是给弱动词加副词"
+    },
+    {
+      "id": "dialogue_tag_monotony",
+      "rule": "F1",
+      "name_zh": "对话标签单调（说/道 一把梭）",
+      "scope": "book",
+      "detect": { "type": "regex_count", "regex": "[」』\"][^。\\n]{0,4}(说道|说|道)[：:「『\"]" },
+      "thresholds": { "normal_max": 200, "warn_at": 400, "fail_at": 700 },
+      "fix_hint": "对话标签不必每句都有；用动作替代标签（他把烟摁灭）。遮住人名读一遍——认不出谁在说话就是失败"
+    }
+  ],
+
+  "manual_only": [
+    {
+      "rule": "F5",
+      "name_zh": "设定漂移",
+      "why_zh": "需建设定卡逐项核对（人物外貌/年龄/口癖、时间线、地理、世界规则），无法用正则判定"
+    },
+    {
+      "rule": "F6",
+      "name_zh": "伏笔未回收",
+      "why_zh": "需建伏笔台账对账：埋在第几章 / 预计第几章回收 / 是否已收"
+    },
+    { "rule": "F7", "name_zh": "节拍平均", "why_zh": "需统计各场景字数曲线，直线即问题" },
+    { "rule": "F8", "name_zh": "角色 OOC 与动机断裂", "why_zh": "需判断人物一致性" },
+    { "rule": "F9", "name_zh": "视角泄漏", "why_zh": "需判断视角人物的信息边界" }
+  ]
+}

@@ -42,7 +42,9 @@ renwei/
 │   ├── rules-macro.md    #   篇章+长上下文：规则 31-39 + 场景
 │   └── rules-polish.md   #   正面润色：规则 40-43 + before/after 示例
 ├── adapters/             # 平台专属入口 + 兼容性表（Cursor / Claude Code / skills / Workbuddy）
+├── profiles/             # 规则覆写档（fiction = 小说/剧本，禁用+放宽+新增）
 ├── domains/              # 可插拔领域示例包（健康 / 科技商业 / 通用非虚构）
+├── docs/                 # 宣传页（GitHub Pages）
 ├── cli/                  # renwei_lint —— 确定性检测器（纯 Python，无依赖）
 ├── eval/                 # 测试集：AI原文→人写金标准 + 评分维度
 └── references/           # 规则原始出处指南
@@ -54,9 +56,15 @@ renwei/
 
 ```bash
 python cli/renwei_lint.py 你的书稿.md
-# 或整个目录
-python cli/renwei_lint.py chapters/
+
+# 工业模式：整本书逐章检测 + 导出 CSV 报告
+python cli/renwei_lint.py chapters/ --per-file --quiet --csv report.csv
+
+# 写小说/剧本？切换虚构类规则
+python cli/renwei_lint.py 小说.md --profile fiction
 ```
+
+退出码 `0`=通过、`1`=有超标项，可直接接进 CI 卡关。
 
 **在你的工具里用规则：**
 
@@ -97,7 +105,13 @@ v3.0.0 在 10 案 3 领域测试集上的结果（[完整报告](eval/RESULTS.md
 
 ## 适用与边界
 
-适用于中文科普 / 健康 / 营养 / 商业 / 通用非虚构书稿。小说纯文学、医疗专业书需要不同标准（见 `SKILL.md` 末尾边界说明，可 fork 扩展）。
+| 文体 | 状态 |
+|---|---|
+| **非虚构**（科普 / 健康营养 / 商业科技 / 个人成长） | ✅ 完整支持，51 条规则全适用，配 3 个领域包 |
+| **小说 / 剧本** | 🚧 MVP — [`profiles/fiction`](profiles/fiction.md)：关掉「去拟人化」等对文学有害的规则，加 F1–F10 虚构专属（对话同质化、情绪直述、设定漂移、伏笔未回收…）。**尚无 eval 实测** |
+| 诗歌 / 实验性文本、医疗专业书、非中文 | ❌ 不在范围，请 fork 扩展 |
+
+虚构类为什么要单独做覆写层：规则 38「去拟人化」在科普里是治病，在小说里是**毁笔法**——"风推开了门"必须留住。详见 [`profiles/fiction.md`](profiles/fiction.md)。
 
 ## 开源与进阶（open-core）
 

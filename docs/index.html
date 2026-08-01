@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>人味 Renwei — 书稿级中文去 AI 味</title>
+<meta name="description" content="人味 Renwei：书稿级中文去 AI 味工具。51 条规则覆盖 AI 腔调、欧化中文、长上下文一致性与正面写作技法。别人的 humanizer 改段落，人味管一整本书。MIT 开源。">
+<meta property="og:title" content="人味 Renwei — 书稿级中文去 AI 味">
+<meta property="og:description" content="别人的 humanizer 改段落，人味管一整本书。51 条规则 + 不烧 token 的确定性检测。MIT 开源。">
+<meta property="og:type" content="website">
+<style>
+:root{
+  --bg:#0d1117; --bg2:#161b22; --line:#30363d;
+  --fg:#e6edf3; --dim:#8b949e; --accent:#f0883e; --ok:#3fb950; --bad:#f85149;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--fg);
+  font:16px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:860px;margin:0 auto;padding:0 24px}
+code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+
+/* hero */
+header{padding:88px 0 64px;text-align:center;border-bottom:1px solid var(--line)}
+h1{font-size:64px;letter-spacing:.06em;font-weight:700;margin-bottom:8px}
+.en{color:var(--dim);font-size:19px;letter-spacing:.22em;text-transform:uppercase;margin-bottom:28px}
+.tagline{font-size:26px;font-weight:600;margin-bottom:16px}
+.sub{color:var(--dim);font-size:17px;max-width:620px;margin:0 auto 36px}
+.badges{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:32px}
+.badge{background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:5px 14px;font-size:13px;color:var(--dim)}
+.btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.btn{display:inline-block;padding:12px 26px;border-radius:8px;text-decoration:none;font-weight:600;font-size:15px;transition:.15s}
+.btn-primary{background:var(--accent);color:#0d1117}
+.btn-primary:hover{opacity:.85}
+.btn-ghost{border:1px solid var(--line);color:var(--fg)}
+.btn-ghost:hover{background:var(--bg2)}
+
+section{padding:64px 0;border-bottom:1px solid var(--line)}
+h2{font-size:30px;margin-bottom:14px}
+.lead{color:var(--dim);margin-bottom:32px;font-size:17px}
+
+/* problem */
+.prob{background:var(--bg2);border-left:3px solid var(--accent);border-radius:0 8px 8px 0;padding:22px 26px;margin:22px 0;font-size:17px}
+.prob b{color:var(--accent)}
+
+/* compare */
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:28px}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:22px}
+.card h3{font-size:14px;letter-spacing:.1em;color:var(--dim);margin-bottom:14px;text-transform:uppercase}
+.card.bad h3{color:var(--bad)} .card.ok h3{color:var(--ok)}
+.card p{font-size:15px;line-height:1.9}
+.strike{color:var(--dim);text-decoration:line-through;text-decoration-color:var(--bad)}
+
+/* features */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:28px}
+.feat{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:22px}
+.feat h3{font-size:17px;margin-bottom:8px}
+.feat p{color:var(--dim);font-size:14.5px;line-height:1.8}
+
+/* metrics */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;margin-top:24px}
+.stat{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:24px;text-align:center}
+.stat .n{font-size:36px;font-weight:700;color:var(--ok);line-height:1.2}
+.stat .l{color:var(--dim);font-size:13.5px;margin-top:6px}
+
+pre{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:18px 20px;overflow-x:auto;font-size:14px;line-height:1.7;margin:18px 0}
+.c{color:var(--dim)}
+table{width:100%;border-collapse:collapse;margin-top:20px;font-size:15px}
+th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line)}
+th{color:var(--dim);font-weight:600;font-size:13.5px}
+td code{background:var(--bg2);padding:2px 7px;border-radius:4px;font-size:13px}
+.note{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:20px 24px;color:var(--dim);font-size:15px;margin-top:24px}
+.note b{color:var(--fg)}
+footer{padding:44px 0 64px;text-align:center;color:var(--dim);font-size:14px}
+footer a{color:var(--dim)}
+a{color:var(--accent)}
+@media(max-width:680px){
+  h1{font-size:46px} .tagline{font-size:21px} .cmp{grid-template-columns:1fr}
+  header{padding:60px 0 48px} section{padding:48px 0}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <h1>人味</h1>
+    <div class="en">Renwei</div>
+    <div class="tagline">AI 味减法，人味加法</div>
+    <p class="sub">书稿级中文去 AI 味。别人的 humanizer 改段落，人味管一整本书。</p>
+    <div class="badges">
+      <span class="badge">51 条规则</span>
+      <span class="badge">9 大维度</span>
+      <span class="badge">MIT 开源</span>
+      <span class="badge">AGENTS.md 兼容</span>
+      <span class="badge">不烧 token 的本地检测</span>
+    </div>
+    <div class="btns">
+      <a class="btn btn-primary" href="https://github.com/dbhosbu-dotcom/renwei">在 GitHub 上查看</a>
+      <a class="btn btn-ghost" href="https://github.com/dbhosbu-dotcom/renwei/releases">下载 v3.0.0</a>
+    </div>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <h2>真正让读者出戏的，不是某个句子</h2>
+    <p class="lead">一本 13 万字的书稿，最伤人的错误都藏在跨章节的缝隙里。</p>
+    <div class="prob">
+      第 2 章说辅酶 Q10 一天 <b>100mg</b>，第 7 章又说 <b>30mg</b> 起步。<br>
+      开篇承诺「本书不讲复杂的生化通路」，第 4 章讲了整整 <b>20 页</b>。<br>
+      基因一会儿是「蓝图」，一会儿是「开关」，一会儿是「交响乐队」。
+    </div>
+    <p style="font-size:17px">这些错，<strong>单句级的工具看不见</strong>——它一次只读一段。人味读的是整本书。</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>不只做减法</h2>
+    <p class="lead">砍掉 AI 味只是地基。真正的问题是砍完之后，文字还是不会走路。</p>
+    <div class="cmp">
+      <div class="card bad">
+        <h3>AI 写</h3>
+        <p class="strike">在当今大健康时代的背景下，甲基化作为一种极其重要的表观遗传调控机制，发挥着不可或缺的关键作用。值得注意的是，甲基化不仅是一个复杂的生化过程，而且与多种慢性疾病密切相关。让我们一起拥抱更健康的生活吧！</p>
+      </div>
+      <div class="card ok">
+        <h3>人写</h3>
+        <p>甲基化不改变基因序列，但能决定哪些基因被打开、哪些被关掉。<br><br>这个开关跟衰老的关系，比你想象的更直接。<br><br>1.8 岁。不是神话，是数据。</p>
+      </div>
+    </div>
+    <p style="color:var(--dim);margin-top:16px;font-size:14.5px">推动感、顶真钩子、信息揭示节奏、白描与渲染——这些是让文字长出血肉的正面技法，不是关键词黑名单。</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>实测数据</h2>
+    <p class="lead">v3.0.0 在 10 案 3 领域测试集上的结果，含完整报告与原始输出。</p>
+    <div class="stats">
+      <div class="stat"><div class="n">100%</div><div class="l">检测召回率<br>24/24 规则实例</div></div>
+      <div class="stat"><div class="n">96.7%</div><div class="l">负例保真<br>人写文本不被改坏</div></div>
+      <div class="stat"><div class="n">59%</div><div class="l">最高压缩<br>信息量不减</div></div>
+      <div class="stat"><div class="n">0</div><div class="l">编造的对比数据<br>没有 baseline 就不写</div></div>
+    </div>
+    <div class="note">
+      <b>一个我们主动公开的发现：</b>模型清掉了全部拟人化，却自己引入了破折号滥用（每千字 6 个，超标 6 倍）。
+      模型看不见自己的统计习惯——这正是人味坚持「确定性检测 + 大模型」双通道的理由。
+      详见 <a href="https://github.com/dbhosbu-dotcom/renwei/blob/main/eval/RESULTS.md">实测报告</a>。
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>怎么用</h2>
+    <p class="lead">大多数 agent 工具什么都不用配——把仓库放进项目即可。</p>
+    <pre><span class="c"># 体检：不改稿，不调用大模型，不花一分钱</span>
+python cli/renwei_lint.py 你的书稿.md
+
+<span class="c"># 整本书批量处理，导出 CSV 报告</span>
+python cli/renwei_lint.py chapters/ --per-file --csv report.csv
+
+<span class="c"># 写小说？切换虚构类规则</span>
+python cli/renwei_lint.py 小说.md --profile fiction</pre>
+    <table>
+      <tr><th>平台</th><th>怎么装</th></tr>
+      <tr><td><b>通用（首选）</b></td><td>仓库根 <code>AGENTS.md</code> 即生效</td></tr>
+      <tr><td>Claude Code</td><td>同上，或用 <code>/deai</code>、<code>/deai-scan</code>、<code>/deai-fix</code></td></tr>
+      <tr><td>Cursor</td><td><code>.cursor/rules/</code> 自动拦截 <code>*.md</code></td></tr>
+      <tr><td>Codex / Grok / Hermes</td><td>读 <code>AGENTS.md</code>，开箱可用</td></tr>
+      <tr><td>OpenClaw</td><td><code>adapters/portable-skill/</code></td></tr>
+    </table>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>覆盖什么文体</h2>
+    <div class="grid">
+      <div class="feat"><h3>非虚构 · 完整支持</h3><p>科普、健康营养、商业科技、个人成长。三个可插拔领域示例包，51 条规则全部适用。</p></div>
+      <div class="feat"><h3>小说 / 剧本 · MVP</h3><p>虚构类 profile：关掉「去拟人化」等有害规则，加上对话同质化、情绪直述、设定漂移、伏笔未回收等 10 条专属规则。</p></div>
+      <div class="feat"><h3>明确不支持</h3><p>诗歌与实验性文本、医疗专业书（需保留临床边界声明）、非中文写作。这些请 fork 扩展。</p></div>
+    </div>
+    <div class="note" style="margin-top:24px">
+      <b>这是编辑工具，不是绕过 AI 检测的工具。</b>目标是让书更好读，不是让机器认不出来。
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p>MIT License · 作者 KevinZ</p>
+    <p style="margin-top:8px">
+      <a href="https://github.com/dbhosbu-dotcom/renwei">GitHub</a> ·
+      <a href="https://github.com/dbhosbu-dotcom/renwei/blob/main/eval/RESULTS.md">实测报告</a> ·
+      <a href="https://github.com/dbhosbu-dotcom/renwei/issues">反馈问题</a>
+    </p>
+  </div>
+</footer>
+
+</body>
+</html>
