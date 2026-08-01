@@ -3,203 +3,435 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>人味 Renwei — 书稿级中文去 AI 味</title>
-<meta name="description" content="人味 Renwei：书稿级中文去 AI 味工具。51 条规则覆盖 AI 腔调、欧化中文、长上下文一致性与正面写作技法。别人的 humanizer 改段落，人味管一整本书。MIT 开源。">
+<title>人味 Renwei — 书稿级中文去 AI 味 | 51 条规则 · MIT 开源</title>
+<meta name="description" content="人味 Renwei：书稿级中文去 AI 味工具。51 条规则覆盖 AI 腔调、欧化中文、语法硬伤、篇章节奏、长上下文一致性、正面写作技法。别人的 humanizer 改段落，人味管一整本 13 万字的书。自带不烧 token 的确定性检测。MIT 开源。">
+<meta name="keywords" content="去AI味,humanizer,AI humanizer,中文写作,书稿编辑,AI痕迹,欧化中文,翻译腔,小说去AI味,Claude Code,Cursor,AGENTS.md">
 <meta property="og:title" content="人味 Renwei — 书稿级中文去 AI 味">
 <meta property="og:description" content="别人的 humanizer 改段落，人味管一整本书。51 条规则 + 不烧 token 的确定性检测。MIT 开源。">
 <meta property="og:type" content="website">
 <style>
 :root{
-  --bg:#0d1117; --bg2:#161b22; --line:#30363d;
-  --fg:#e6edf3; --dim:#8b949e; --accent:#f0883e; --ok:#3fb950; --bad:#f85149;
+  --bg:#0b0e14; --bg2:#12161f; --bg3:#171c27; --line:#242b3a; --line2:#323b4f;
+  --fg:#e8edf5; --dim:#98a2b6; --dim2:#6b7688;
+  --accent:#ff9645; --accent2:#ffb877;
+  --ok:#4ade80; --bad:#f87171; --info:#60a5fa; --purple:#a78bfa;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-body{
-  background:var(--bg); color:var(--fg);
-  font:16px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
-  -webkit-font-smoothing:antialiased;
-}
-.wrap{max-width:860px;margin:0 auto;padding:0 24px}
-code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--fg);
+  font:16px/1.8 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:920px;margin:0 auto;padding:0 24px}
+code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
 
-/* hero */
-header{padding:88px 0 64px;text-align:center;border-bottom:1px solid var(--line)}
-h1{font-size:64px;letter-spacing:.06em;font-weight:700;margin-bottom:8px}
-.en{color:var(--dim);font-size:19px;letter-spacing:.22em;text-transform:uppercase;margin-bottom:28px}
-.tagline{font-size:26px;font-weight:600;margin-bottom:16px}
-.sub{color:var(--dim);font-size:17px;max-width:620px;margin:0 auto 36px}
+nav{position:sticky;top:0;z-index:50;background:rgba(11,14,20,.88);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:56px}
+nav .logo{font-weight:700;font-size:18px;letter-spacing:.08em}
+nav .links{display:flex;gap:22px;font-size:14px}
+nav .links a{color:var(--dim)}
+nav .links a:hover{color:var(--fg);text-decoration:none}
+@media(max-width:720px){nav .links{display:none}}
+
+header{padding:80px 0 68px;text-align:center;border-bottom:1px solid var(--line);
+  background:radial-gradient(ellipse 70% 50% at 50% 0%,rgba(255,150,69,.07),transparent)}
+h1{font-size:72px;letter-spacing:.08em;font-weight:800;line-height:1.1}
+.en{color:var(--dim2);font-size:17px;letter-spacing:.32em;text-transform:uppercase;margin:10px 0 26px}
+.tagline{font-size:30px;font-weight:700;margin-bottom:14px;
+  background:linear-gradient(92deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.sub{color:var(--dim);font-size:18px;max-width:640px;margin:0 auto 30px}
 .badges{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:32px}
 .badge{background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:5px 14px;font-size:13px;color:var(--dim)}
+.badge.hl{border-color:rgba(255,150,69,.4);color:var(--accent2)}
 .btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
-.btn{display:inline-block;padding:12px 26px;border-radius:8px;text-decoration:none;font-weight:600;font-size:15px;transition:.15s}
-.btn-primary{background:var(--accent);color:#0d1117}
-.btn-primary:hover{opacity:.85}
-.btn-ghost{border:1px solid var(--line);color:var(--fg)}
-.btn-ghost:hover{background:var(--bg2)}
+.btn{display:inline-block;padding:13px 28px;border-radius:8px;font-weight:600;font-size:15px;transition:.15s}
+.btn:hover{text-decoration:none}
+.btn-primary{background:var(--accent);color:#0b0e14}
+.btn-primary:hover{background:var(--accent2)}
+.btn-ghost{border:1px solid var(--line2);color:var(--fg)}
+.btn-ghost:hover{background:var(--bg2);border-color:var(--dim2)}
 
-section{padding:64px 0;border-bottom:1px solid var(--line)}
-h2{font-size:30px;margin-bottom:14px}
-.lead{color:var(--dim);margin-bottom:32px;font-size:17px}
+section{padding:72px 0;border-bottom:1px solid var(--line)}
+.eyebrow{color:var(--accent);font-size:13px;letter-spacing:.16em;text-transform:uppercase;font-weight:600;margin-bottom:12px}
+h2{font-size:34px;line-height:1.35;margin-bottom:14px;font-weight:700}
+h3{font-size:19px;margin-bottom:8px;font-weight:600}
+.lead{color:var(--dim);margin-bottom:34px;font-size:17.5px;max-width:720px}
 
-/* problem */
-.prob{background:var(--bg2);border-left:3px solid var(--accent);border-radius:0 8px 8px 0;padding:22px 26px;margin:22px 0;font-size:17px}
-.prob b{color:var(--accent)}
+.prob{background:var(--bg2);border-left:3px solid var(--bad);border-radius:0 10px 10px 0;padding:24px 28px;margin:24px 0}
+.prob p{margin-bottom:10px;font-size:16.5px}
+.prob p:last-child{margin-bottom:0}
+.prob b{color:var(--bad)}
+.kicker{font-size:19px;font-weight:600;margin-top:24px}
 
-/* compare */
-.cmp{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:28px}
-.card{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:22px}
-.card h3{font-size:14px;letter-spacing:.1em;color:var(--dim);margin-bottom:14px;text-transform:uppercase}
-.card.bad h3{color:var(--bad)} .card.ok h3{color:var(--ok)}
-.card p{font-size:15px;line-height:1.9}
-.strike{color:var(--dim);text-decoration:line-through;text-decoration-color:var(--bad)}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:26px}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:24px}
+.card h4{font-size:12.5px;letter-spacing:.14em;color:var(--dim2);margin-bottom:14px;text-transform:uppercase;font-weight:600}
+.card.bad{border-color:rgba(248,113,113,.28)}
+.card.ok{border-color:rgba(74,222,128,.28)}
+.card.bad h4{color:var(--bad)} .card.ok h4{color:var(--ok)}
+.card p{font-size:15px;line-height:1.85}
+.strike{color:var(--dim2)}
+.meta{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:13px;color:var(--dim2)}
 
-/* features */
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:28px}
-.feat{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:22px}
-.feat h3{font-size:17px;margin-bottom:8px}
+table{width:100%;border-collapse:collapse;margin-top:22px;font-size:15px}
+th,td{text-align:left;padding:13px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--dim2);font-weight:600;font-size:13px;letter-spacing:.04em;text-transform:uppercase}
+td code{background:var(--bg3);padding:2px 7px;border-radius:4px;font-size:13px;color:var(--accent2)}
+td b{color:var(--fg)}
+.tick{color:var(--ok)} .cross{color:var(--bad)} .warn{color:var(--accent)}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin-top:28px}
+.feat{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:24px;transition:.15s}
+.feat:hover{border-color:var(--line2)}
+.feat .num{font-size:12px;color:var(--accent);font-weight:700;letter-spacing:.1em;margin-bottom:8px}
 .feat p{color:var(--dim);font-size:14.5px;line-height:1.8}
 
-/* metrics */
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;margin-top:24px}
-.stat{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:24px;text-align:center}
-.stat .n{font-size:36px;font-weight:700;color:var(--ok);line-height:1.2}
-.stat .l{color:var(--dim);font-size:13.5px;margin-top:6px}
+.dims{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:26px}
+.dim{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:18px}
+.dim .r{font-size:11.5px;color:var(--dim2);letter-spacing:.08em;margin-bottom:6px}
+.dim .t{font-weight:600;font-size:15.5px;margin-bottom:6px}
+.dim .d{color:var(--dim);font-size:13.5px;line-height:1.7}
 
-pre{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:18px 20px;overflow-x:auto;font-size:14px;line-height:1.7;margin:18px 0}
-.c{color:var(--dim)}
-table{width:100%;border-collapse:collapse;margin-top:20px;font-size:15px}
-th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line)}
-th{color:var(--dim);font-weight:600;font-size:13.5px}
-td code{background:var(--bg2);padding:2px 7px;border-radius:4px;font-size:13px}
-.note{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:20px 24px;color:var(--dim);font-size:15px;margin-top:24px}
+.moat{background:var(--bg2);border:1px solid rgba(167,139,250,.25);border-radius:12px;padding:22px 24px;margin-bottom:12px}
+.moat .h{display:flex;align-items:baseline;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+.moat .id{background:rgba(167,139,250,.14);color:var(--purple);font-size:12px;font-weight:700;padding:3px 9px;border-radius:5px;letter-spacing:.05em}
+.moat .n{font-weight:600;font-size:17px}
+.moat p{color:var(--dim);font-size:14.5px;line-height:1.8}
+.moat .ex{background:var(--bg3);border-radius:7px;padding:11px 14px;margin-top:11px;font-size:13.5px;color:var(--dim);line-height:1.8}
+.moat .ex b{color:var(--bad);font-weight:600}
+
+.flow{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:stretch;margin-top:28px}
+.lane{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:22px}
+.lane.a{border-color:rgba(96,165,250,.3)}
+.lane.b{border-color:rgba(255,150,69,.3)}
+.lane .lh{font-size:13px;letter-spacing:.1em;text-transform:uppercase;font-weight:600;margin-bottom:12px}
+.lane.a .lh{color:var(--info)} .lane.b .lh{color:var(--accent)}
+.lane ul{list-style:none;font-size:14.5px;color:var(--dim);line-height:2}
+.lane li:before{content:"·";color:var(--dim2);margin-right:8px}
+.plus{display:flex;align-items:center;justify-content:center;font-size:26px;color:var(--dim2);font-weight:300}
+@media(max-width:720px){.flow{grid-template-columns:1fr}.plus{padding:4px 0}}
+
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:14px;margin-top:26px}
+.stat{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:26px 18px;text-align:center}
+.stat .n{font-size:40px;font-weight:800;color:var(--ok);line-height:1.1}
+.stat .l{color:var(--dim);font-size:13px;margin-top:8px;line-height:1.6}
+
+pre{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:20px 22px;overflow-x:auto;font-size:13.5px;line-height:1.85;margin:20px 0}
+.c{color:var(--dim2)}
+.k{color:var(--accent2)}
+
+.note{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:22px 26px;color:var(--dim);font-size:15px;margin-top:26px;line-height:1.85}
 .note b{color:var(--fg)}
-footer{padding:44px 0 64px;text-align:center;color:var(--dim);font-size:14px}
+.note.warn{border-color:rgba(255,150,69,.3)}
+
+.tiers{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-top:26px}
+.tier{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:24px;display:flex;flex-direction:column}
+.tier.free{border-color:rgba(74,222,128,.3)}
+.tier .tn{font-size:15px;font-weight:600;margin-bottom:4px}
+.tier .tp{font-size:26px;font-weight:800;margin-bottom:14px}
+.tier.free .tp{color:var(--ok)}
+.tier ul{list-style:none;font-size:14px;color:var(--dim);line-height:1.95}
+.tier li:before{content:"—";color:var(--dim2);margin-right:8px}
+
+.faq{margin-top:24px}
+.faq details{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:16px 20px;margin-bottom:10px}
+.faq summary{cursor:pointer;font-weight:600;font-size:16px;list-style:none}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:before{content:"+";color:var(--accent);margin-right:10px;font-weight:700}
+.faq details[open] summary:before{content:"−"}
+.faq p{color:var(--dim);font-size:14.5px;margin-top:12px;line-height:1.85}
+
+.cta{text-align:center;padding:80px 0}
+.cta h2{margin-bottom:12px}
+footer{padding:40px 0 60px;text-align:center;color:var(--dim2);font-size:14px;border-top:1px solid var(--line)}
 footer a{color:var(--dim)}
-a{color:var(--accent)}
 @media(max-width:680px){
-  h1{font-size:46px} .tagline{font-size:21px} .cmp{grid-template-columns:1fr}
-  header{padding:60px 0 48px} section{padding:48px 0}
+  h1{font-size:52px} .tagline{font-size:23px} h2{font-size:27px}
+  .cmp{grid-template-columns:1fr} header{padding:56px 0 48px} section{padding:52px 0}
 }
 </style>
 </head>
 <body>
 
-<header>
-  <div class="wrap">
-    <h1>人味</h1>
-    <div class="en">Renwei</div>
-    <div class="tagline">AI 味减法，人味加法</div>
-    <p class="sub">书稿级中文去 AI 味。别人的 humanizer 改段落，人味管一整本书。</p>
-    <div class="badges">
-      <span class="badge">51 条规则</span>
-      <span class="badge">9 大维度</span>
-      <span class="badge">MIT 开源</span>
-      <span class="badge">AGENTS.md 兼容</span>
-      <span class="badge">不烧 token 的本地检测</span>
+<nav><div class="wrap">
+  <span class="logo">人味 Renwei</span>
+  <div class="links">
+    <a href="#problem">解决什么</a>
+    <a href="#rules">51 条规则</a>
+    <a href="#moat">长上下文</a>
+    <a href="#data">实测</a>
+    <a href="#start">开始用</a>
+    <a href="https://github.com/dbhosbu-dotcom/renwei">GitHub</a>
+  </div>
+</div></nav>
+
+<header><div class="wrap">
+  <h1>人味</h1>
+  <div class="en">Renwei</div>
+  <div class="tagline">AI 味减法，人味加法</div>
+  <p class="sub">书稿级中文去 AI 味。别人的 humanizer 改段落，人味管一整本 13 万字的书。</p>
+  <div class="badges">
+    <span class="badge hl">51 条规则 · 9 大维度</span>
+    <span class="badge">MIT 开源</span>
+    <span class="badge">AGENTS.md 兼容</span>
+    <span class="badge">不烧 token 的本地检测</span>
+    <span class="badge">小说 / 剧本 profile</span>
+  </div>
+  <div class="btns">
+    <a class="btn btn-primary" href="https://github.com/dbhosbu-dotcom/renwei">在 GitHub 上查看</a>
+    <a class="btn btn-ghost" href="#start">3 分钟上手</a>
+  </div>
+</div></header>
+
+<section id="problem"><div class="wrap">
+  <div class="eyebrow">问题</div>
+  <h2>真正让读者出戏的，不是某一个句子</h2>
+  <p class="lead">句子层面的 AI 味，市面上的工具都能改。但一本书读到一半让人合上的，往往是跨章节的裂缝——而这些裂缝，一次只读一段的工具永远看不见。</p>
+  <div class="prob">
+    <p>第 2 章说辅酶 Q10 一天 <b>100mg</b>，第 7 章又说 <b>30mg</b> 起步。读者当场懵了。</p>
+    <p>开篇郑重承诺「本书不讲复杂的生化通路」，第 4 章讲了整整 <b>20 页</b>。</p>
+    <p>基因在第 1 章是「蓝图」，第 3 章是「开关」，第 5 章成了「交响乐队」。<b>三个打架的意象</b>，读者不是在理解概念，是在清理认知碎片。</p>
+    <p>第 12 章冒出一句「研究表明」，<b>查无此文</b>。</p>
+  </div>
+  <p class="kicker">这些错，单句级的工具看不见。人味读的是整本书。</p>
+</div></section>
+
+<section><div class="wrap">
+  <div class="eyebrow">核心差异</div>
+  <h2>不只做减法</h2>
+  <p class="lead">砍掉 AI 味只是地基。真正的问题是砍完之后，文字还是不会走路——干净了，但没有血肉。人味在减法之后还有加法。</p>
+  <div class="cmp">
+    <div class="card bad">
+      <h4>AI 写（153 字）</h4>
+      <p class="strike">在当今大健康时代的背景下，甲基化作为一种极其重要的表观遗传调控机制，在基因表达的调控过程中发挥着不可或缺的关键作用。值得注意的是，甲基化不仅是一个复杂的生化过程，而且与多种慢性疾病的发生发展密切相关。我们需要理解的是，通过摄入富含甲基供体的食物，可以使得体内的甲基化水平得到有效改善。总而言之，甲基化就像一把双刃剑。让我们一起拥抱更健康的生活吧！</p>
+      <div class="meta">命中 11 条规则：车轱辘话开头 · 夸张修饰 · 假递进 ·「我们」滥用 · 介词掩盖主语 · 陈腐比喻 · 万能积极结尾…</div>
     </div>
-    <div class="btns">
-      <a class="btn btn-primary" href="https://github.com/dbhosbu-dotcom/renwei">在 GitHub 上查看</a>
-      <a class="btn btn-ghost" href="https://github.com/dbhosbu-dotcom/renwei/releases">下载 v3.0.0</a>
+    <div class="card ok">
+      <h4>人写（82 字，缩 46%）</h4>
+      <p>先记住一句话：甲基化不改变基因序列，但能决定哪些基因被打开、哪些被关掉。<br><br>这个开关跟衰老的关系，比你想象的更直接。2019 年 Fitzgerald 团队让一群中年人吃了 8 周高甲基供体饮食——绿叶菜、甜菜根、动物肝脏——结果参与者的生物年龄平均回退了 1.8 岁。<br><br>1.8 岁。不是神话，是数据。</p>
+      <div class="meta">字数减半，信息量翻倍。有节奏、有钩子、有可检索的出处。</div>
     </div>
   </div>
-</header>
-
-<section>
-  <div class="wrap">
-    <h2>真正让读者出戏的，不是某个句子</h2>
-    <p class="lead">一本 13 万字的书稿，最伤人的错误都藏在跨章节的缝隙里。</p>
-    <div class="prob">
-      第 2 章说辅酶 Q10 一天 <b>100mg</b>，第 7 章又说 <b>30mg</b> 起步。<br>
-      开篇承诺「本书不讲复杂的生化通路」，第 4 章讲了整整 <b>20 页</b>。<br>
-      基因一会儿是「蓝图」，一会儿是「开关」，一会儿是「交响乐队」。
-    </div>
-    <p style="font-size:17px">这些错，<strong>单句级的工具看不见</strong>——它一次只读一段。人味读的是整本书。</p>
+  <div class="grid">
+    <div class="feat"><div class="num">加法 · 规则 40</div><h3>段落推动感</h3><p>把「A。B。C。」的事实罗列改成「A，所以 B。而 B 意味着 C」的推导链，每句话推着读者往下一句走。</p></div>
+    <div class="feat"><div class="num">加法 · 规则 41</div><h3>顶真与钩子</h3><p>上一句的尾词成为下一句的首词，不靠连接词也让行文紧密。「…打开了开关。这个开关…」</p></div>
+    <div class="feat"><div class="num">加法 · 规则 42</div><h3>信息揭示节奏</h3><p>结论先行 / 悬念驱动 / 分层递进三种模型交替，让读者每翻一页都有新鲜感。</p></div>
+    <div class="feat"><div class="num">加法 · 规则 43</div><h3>白描与渲染</h3><p>知道什么时候收、什么时候放。科普书 70% 白描 + 30% 渲染——渲染太多变鸡汤，白描太多变教材。</p></div>
   </div>
-</section>
+</div></section>
 
-<section>
-  <div class="wrap">
-    <h2>不只做减法</h2>
-    <p class="lead">砍掉 AI 味只是地基。真正的问题是砍完之后，文字还是不会走路。</p>
-    <div class="cmp">
-      <div class="card bad">
-        <h3>AI 写</h3>
-        <p class="strike">在当今大健康时代的背景下，甲基化作为一种极其重要的表观遗传调控机制，发挥着不可或缺的关键作用。值得注意的是，甲基化不仅是一个复杂的生化过程，而且与多种慢性疾病密切相关。让我们一起拥抱更健康的生活吧！</p>
-      </div>
-      <div class="card ok">
-        <h3>人写</h3>
-        <p>甲基化不改变基因序列，但能决定哪些基因被打开、哪些被关掉。<br><br>这个开关跟衰老的关系，比你想象的更直接。<br><br>1.8 岁。不是神话，是数据。</p>
-      </div>
-    </div>
-    <p style="color:var(--dim);margin-top:16px;font-size:14.5px">推动感、顶真钩子、信息揭示节奏、白描与渲染——这些是让文字长出血肉的正面技法，不是关键词黑名单。</p>
+<section id="rules"><div class="wrap">
+  <div class="eyebrow">规则体系</div>
+  <h2>51 条规则，9 大维度</h2>
+  <p class="lead">从多本中文健康科普书稿的真实编辑经验 + 出版级编校标准提炼，不是拍脑袋列的关键词黑名单。每条都有「特征 / AI 写 / 人写 / 改法」四段式。</p>
+  <div class="dims">
+    <div class="dim"><div class="r">规则 1–12</div><div class="t">AI 腔调识别</div><div class="d">先拆台再搭台、边界声明、推给医生、预先辩护、假递进、车轱辘话</div></div>
+    <div class="dim"><div class="r">规则 13–20</div><div class="t">英文 Humanizer 适配</div><div class="d">三项排比、夸张修饰、宣传腔、模糊归因、万能结尾、口语过度</div></div>
+    <div class="dim"><div class="r">规则 21–26</div><div class="t">欧化中文修复</div><div class="d">长「的」字定语链、被字句、形式动词、「通过…使…」、代词密度</div></div>
+    <div class="dim"><div class="r">规则 27–30</div><div class="t">语法硬伤修补</div><div class="d">句式杂糅、成分残缺赘余、标点规范、一面两面、数据自洽</div></div>
+    <div class="dim"><div class="r">规则 31–34</div><div class="t">篇章技法</div><div class="d">长短句节奏、段落去路标化、术语语气视角三重锚定、章节呼吸感</div></div>
+    <div class="dim"><div class="r">场景一–六</div><div class="t">场景专属规则</div><div class="d">自序、科学解释章、实操章、案例分析、附录、章节标题</div></div>
+    <div class="dim" style="border-color:rgba(167,139,250,.3)"><div class="r" style="color:var(--purple)">规则 35–39</div><div class="t">长上下文一致性</div><div class="d">论点漂移、前后矛盾、比喻互斥、过度拟人化、知识幻觉 — <b style="color:var(--purple)">护城河</b></div></div>
+    <div class="dim"><div class="r">规则 40–43</div><div class="t">正面写作技法</div><div class="d">段落推动感、顶真钩子、信息揭示节奏、白描与渲染</div></div>
+    <div class="dim"><div class="r">规则 44–51</div><div class="t">量化指标阈值</div><div class="d">破折号、冒号、三项排比、「不是X而是Y」密度、人味密度</div></div>
   </div>
-</section>
+</div></section>
 
-<section>
-  <div class="wrap">
-    <h2>实测数据</h2>
-    <p class="lead">v3.0.0 在 10 案 3 领域测试集上的结果，含完整报告与原始输出。</p>
-    <div class="stats">
-      <div class="stat"><div class="n">100%</div><div class="l">检测召回率<br>24/24 规则实例</div></div>
-      <div class="stat"><div class="n">96.7%</div><div class="l">负例保真<br>人写文本不被改坏</div></div>
-      <div class="stat"><div class="n">59%</div><div class="l">最高压缩<br>信息量不减</div></div>
-      <div class="stat"><div class="n">0</div><div class="l">编造的对比数据<br>没有 baseline 就不写</div></div>
+<section id="moat"><div class="wrap">
+  <div class="eyebrow">别处没有</div>
+  <h2>长上下文一致性：五条规则</h2>
+  <p class="lead">长文不是短文拼接。AI 在跨章节记忆、全局一致性和逻辑推导链上有系统性弱点——篇幅越长，暴露越彻底。这五条是人味区别于所有段落级工具的地方。</p>
+
+  <div class="moat">
+    <div class="h"><span class="id">规则 35</span><span class="n">论点漂移与首尾脱节</span></div>
+    <p>随着篇幅增长，AI 被中间生成的细节带偏，后半段偏离开篇立论。读者读完发现「你不是一开始说这个的」。</p>
+    <div class="ex">开篇：「甲基化检测<b>为什么不能</b>替代临床诊断」→ 第 3 章已变成「甲基化检测的<b>全面应用指南</b>」，完全忘了开篇的限定前提。</div>
+  </div>
+
+  <div class="moat">
+    <div class="h"><span class="id">规则 36</span><span class="n">前后矛盾与静默遗忘</span></div>
+    <p>不是 AI「故意」矛盾，是注意力窗口有限导致的静默遗忘。数据矛盾还算好查，承诺矛盾最隐蔽。</p>
+    <div class="ex">第 2 章：辅酶 Q10 推荐 <b>100mg/天</b> → 第 7 章：建议 <b>30mg 起步</b>。<br>第 1 章：「本书<b>不讲</b>复杂的生化通路」→ 第 4 章：讲了整整 20 页。</div>
+  </div>
+
+  <div class="moat">
+    <div class="h"><span class="id">规则 37</span><span class="n">修辞过载与比喻互斥</span></div>
+    <p>好的科普用比喻帮读者建立心智模型。一个模型还没建立，下一个比喻就把它推翻了。跨度越大，读者攒的互斥意象越多。</p>
+    <div class="ex">第 1 章「DNA 甲基化就像一本生命的<b>蓝图</b>」→ 第 3 章「甲基化是基因表达的精密<b>开关</b>」→ 第 5 章「表观遗传是一支演奏中的<b>交响乐队</b>」</div>
+  </div>
+
+  <div class="moat">
+    <div class="h"><span class="id">规则 38</span><span class="n">过度拟人化</span></div>
+    <p>赋予分子、细胞、基因以人的企图心和意志——伪生动的重灾区。一本书累积下来，读者会觉得「你在写童话」。</p>
+    <div class="ex">「自由基<b>伺机</b>攻击脆弱的细胞膜，<b>试图</b>破坏细胞的完整性」<br>→「自由基是代谢产生的活性分子，多余的会跟细胞膜发生氧化反应、破坏膜结构」</div>
+  </div>
+
+  <div class="moat">
+    <div class="h"><span class="id">规则 39</span><span class="n">知识幻觉与事实核查</span></div>
+    <p>AI 在需要论证时会一本正经地捏造。长书中危害随篇幅累积：一处捏造可能被后续多处引用，错误层层放大。</p>
+    <div class="ex">识别信号：加引号的「研究显示」但无可检索出处 · 无引用段落里出现过于精确的数字 · 一个「<b>完美地</b>论证了作者观点」的案例——现实中几乎不存在恰好完美匹配的数据</div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="eyebrow">架构</div>
+  <h2>确定性 + 大模型，双通道</h2>
+  <p class="lead">能数清楚的东西不该花钱问大模型，需要判断的东西正则也数不出来。人味把两件事分开做。</p>
+  <div class="flow">
+    <div class="lane a">
+      <div class="lh">确定性通道 · 本地 · 免费</div>
+      <ul>
+        <li>破折号密度（每千字 ≤1）</li>
+        <li>冒号密度（13 万字 ≤800）</li>
+        <li>三项排比（≤350）</li>
+        <li>「不是X而是Y」（≤30）</li>
+        <li>过度拟人化、欧化定语链</li>
+        <li>人味密度指标</li>
+      </ul>
+      <div class="meta">纯 Python 正则统计 · 零依赖 · 不烧 token · 退出码可接 CI</div>
     </div>
-    <div class="note">
-      <b>一个我们主动公开的发现：</b>模型清掉了全部拟人化，却自己引入了破折号滥用（每千字 6 个，超标 6 倍）。
-      模型看不见自己的统计习惯——这正是人味坚持「确定性检测 + 大模型」双通道的理由。
-      详见 <a href="https://github.com/dbhosbu-dotcom/renwei/blob/main/eval/RESULTS.md">实测报告</a>。
+    <div class="plus">+</div>
+    <div class="lane b">
+      <div class="lh">大模型通道 · 需判断</div>
+      <ul>
+        <li>论点是否漂移</li>
+        <li>比喻是否互斥</li>
+        <li>案例颗粒度够不够</li>
+        <li>段落有没有推动感</li>
+        <li>视角语气是否统一</li>
+        <li>改写与润色本身</li>
+      </ul>
+      <div class="meta">按阶段分轮加载四个规则模块，降低注意力衰减</div>
     </div>
   </div>
-</section>
+  <div class="note warn">
+    <b>这不是理论设计，是实测逼出来的。</b>v3.0.0 的 eval 里，大模型清掉了全部拟人化，却<b>自己引入了破折号滥用</b>（每千字 6 个，超标 6 倍）——模型看不见自己的统计习惯，只有确定性检测能抓到。
+  </div>
+</div></section>
 
-<section>
-  <div class="wrap">
-    <h2>怎么用</h2>
-    <p class="lead">大多数 agent 工具什么都不用配——把仓库放进项目即可。</p>
-    <pre><span class="c"># 体检：不改稿，不调用大模型，不花一分钱</span>
-python cli/renwei_lint.py 你的书稿.md
+<section id="data"><div class="wrap">
+  <div class="eyebrow">实测</div>
+  <h2>有数据，也有没数据的坦白</h2>
+  <p class="lead">v3.0.0 在 10 案 3 领域测试集上的结果，含完整报告与逐案原始输出，全部开源可复现。</p>
+  <div class="stats">
+    <div class="stat"><div class="n">100%</div><div class="l">检测召回率<br>24/24 规则实例</div></div>
+    <div class="stat"><div class="n">96.7%</div><div class="l">负例保真<br>人写文本不被改坏</div></div>
+    <div class="stat"><div class="n">59%</div><div class="l">最高压缩<br>信息量不减</div></div>
+    <div class="stat"><div class="n">0</div><div class="l">编造的对比数据<br>没有 baseline 就不写</div></div>
+  </div>
+  <div class="note">
+    <b>测试集里有一个负例陷阱：</b>一段本来就是人写的第一人称自述。正确行为是几乎不动它——很多 humanizer 会把好文字一起「优化」掉。人味只改了 4 个字（删冗余代词），与金标准 100% 一致。
+    <br><br>
+    <b>而 baseline 那一列，我们空着。</b>严格的「加 skill vs 不加 skill」对比，需要一个未加载本 skill 的独立模型跑同一组输入。强行填一列自己生成的对照数据就是编造——那正好违反规则 39。<a href="https://github.com/dbhosbu-dotcom/renwei/blob/main/eval/RESULTS.md">完整实测报告 →</a>
+  </div>
+</div></section>
 
-<span class="c"># 整本书批量处理，导出 CSV 报告</span>
-python cli/renwei_lint.py chapters/ --per-file --csv report.csv
+<section><div class="wrap">
+  <div class="eyebrow">文体覆盖</div>
+  <h2>写小说？规则得换一套</h2>
+  <p class="lead">规则 38「去拟人化」在科普里是治病，在小说里是<b>毁笔法</b>——「风推开了门」「夜色压下来」必须留住。所以虚构类不是换几个例子，是换规则本身。</p>
+  <table>
+    <tr><th>文体</th><th>状态</th><th>说明</th></tr>
+    <tr><td><b>非虚构</b><br><span style="color:var(--dim);font-size:13.5px">科普 / 健康营养 / 商业科技 / 个人成长</span></td><td><span class="tick">✅ 完整支持</span></td><td>51 条规则全适用，配 3 个可插拔领域示例包</td></tr>
+    <tr><td><b>小说 / 剧本</b></td><td><span class="warn">🚧 MVP</span></td><td><code>--profile fiction</code>：禁用规则 38/16/39，放宽白描渲染比与破折号阈值，把规则 35/36 映射为<b>主线漂移</b>与<b>设定矛盾</b>，新增 F1–F10 虚构专属</td></tr>
+    <tr><td>诗歌 / 实验性文本、医疗专业书、非中文</td><td><span class="cross">❌ 不在范围</span></td><td>需要不同标准，请 fork 扩展</td></tr>
+  </table>
+  <div class="grid">
+    <div class="feat"><div class="num">F1–F4</div><h3>句子层</h3><p>对话同质化（所有角色一个腔）· 情绪直述而非呈现 · 万能场景开头 · 陈腐身体反应（心一紧、瞳孔一缩）</p></div>
+    <div class="feat"><div class="num">F5–F6</div><h3>长篇一致性</h3><p>设定漂移（第 3 章绿眼睛、第 18 章成褐色；时间线对不上）· 伏笔未回收（郑重埋下的钩子再没出现）</p></div>
+    <div class="feat"><div class="num">F7–F10</div><h3>叙事层</h3><p>节拍平均（像匀速传送带）· 角色 OOC 与动机断裂 · 视角泄漏 · 副词过载的动作描写</p></div>
+  </div>
+  <div class="note">F1–F10 目前<b>尚无 eval 实测</b>，效果是判断不是数据。我们在文档里如实标注了——有 AI 生成的小说片段欢迎提 issue，帮我们补齐虚构类测试集。</div>
+</div></section>
+
+<section id="start"><div class="wrap">
+  <div class="eyebrow">开始用</div>
+  <h2>3 分钟上手</h2>
+  <p class="lead">大多数 agent 工具什么都不用配——仓库根的 <code>AGENTS.md</code> 是当前的事实标准，放进项目即生效。</p>
+  <pre><span class="c"># 体检：不改稿、不调用大模型、不花一分钱</span>
+<span class="k">python</span> cli/renwei_lint.py 你的书稿.md
+
+<span class="c"># 工业模式：整本书逐章检测，导出 CSV 报告</span>
+<span class="k">python</span> cli/renwei_lint.py chapters/ --per-file --quiet --csv report.csv
 
 <span class="c"># 写小说？切换虚构类规则</span>
-python cli/renwei_lint.py 小说.md --profile fiction</pre>
-    <table>
-      <tr><th>平台</th><th>怎么装</th></tr>
-      <tr><td><b>通用（首选）</b></td><td>仓库根 <code>AGENTS.md</code> 即生效</td></tr>
-      <tr><td>Claude Code</td><td>同上，或用 <code>/deai</code>、<code>/deai-scan</code>、<code>/deai-fix</code></td></tr>
-      <tr><td>Cursor</td><td><code>.cursor/rules/</code> 自动拦截 <code>*.md</code></td></tr>
-      <tr><td>Codex / Grok / Hermes</td><td>读 <code>AGENTS.md</code>，开箱可用</td></tr>
-      <tr><td>OpenClaw</td><td><code>adapters/portable-skill/</code></td></tr>
-    </table>
-  </div>
-</section>
+<span class="k">python</span> cli/renwei_lint.py 小说.md --profile fiction</pre>
+  <p style="color:var(--dim);font-size:14.5px">退出码 <code>0</code> = 通过、<code>1</code> = 有超标项，可直接接进 CI 卡关。</p>
+  <table>
+    <tr><th>平台</th><th>怎么装</th></tr>
+    <tr><td><b>通用（首选）</b></td><td>仓库根 <code>AGENTS.md</code> 即生效</td></tr>
+    <tr><td>Claude Code</td><td>同上，或用 <code>/deai</code>、<code>/deai-scan</code>、<code>/deai-fix</code> 斜杠命令</td></tr>
+    <tr><td>Cursor</td><td><code>.cursor/rules/</code> 靠 globs 自动拦截 <code>*.md</code></td></tr>
+    <tr><td>Codex CLI / Grok CLI / Hermes</td><td>读 <code>AGENTS.md</code>，开箱可用</td></tr>
+    <tr><td>OpenClaw</td><td><code>adapters/portable-skill/</code></td></tr>
+    <tr><td>Copilot / Gemini CLI / Windsurf / Zed / Aider</td><td>读 <code>AGENTS.md</code></td></tr>
+  </table>
+  <p style="color:var(--dim2);font-size:13.5px;margin-top:14px">兼容性表区分「已实测」与「理论兼容」，不做没验证过的宣称。</p>
+</div></section>
 
-<section>
-  <div class="wrap">
-    <h2>覆盖什么文体</h2>
-    <div class="grid">
-      <div class="feat"><h3>非虚构 · 完整支持</h3><p>科普、健康营养、商业科技、个人成长。三个可插拔领域示例包，51 条规则全部适用。</p></div>
-      <div class="feat"><h3>小说 / 剧本 · MVP</h3><p>虚构类 profile：关掉「去拟人化」等有害规则，加上对话同质化、情绪直述、设定漂移、伏笔未回收等 10 条专属规则。</p></div>
-      <div class="feat"><h3>明确不支持</h3><p>诗歌与实验性文本、医疗专业书（需保留临床边界声明）、非中文写作。这些请 fork 扩展。</p></div>
+<section><div class="wrap">
+  <div class="eyebrow">开源与进阶</div>
+  <h2>核心永久免费</h2>
+  <p class="lead">规则本体与确定性检测按 MIT 开源。进阶能力按需付费——但你永远可以只用免费部分把书改完。</p>
+  <div class="tiers">
+    <div class="tier free">
+      <div class="tn">开源版</div><div class="tp">￥0</div>
+      <ul><li>51 条核心规则</li><li>CLI 体检与批处理</li><li>全部平台适配</li><li>eval 测试集</li><li>一个领域包</li></ul>
     </div>
-    <div class="note" style="margin-top:24px">
-      <b>这是编辑工具，不是绕过 AI 检测的工具。</b>目标是让书更好读，不是让机器认不出来。
+    <div class="tier">
+      <div class="tn">个人版</div><div class="tp">规划中</div>
+      <ul><li>全部领域扩展包</li><li>图形界面</li><li>整本书批处理脚本</li><li>规则持续更新</li></ul>
+    </div>
+    <div class="tier">
+      <div class="tn">专业版</div><div class="tp">规划中</div>
+      <ul><li>编辑器插件</li><li>一键 AI 重构<br>（接你自己的 API Key）</li><li>精修报告导出</li></ul>
+    </div>
+    <div class="tier">
+      <div class="tn">出版机构</div><div class="tp">按项目</div>
+      <ul><li>书稿流水线搭建</li><li>定制领域包</li><li>团队培训</li><li>按字数精修服务</li></ul>
     </div>
   </div>
-</section>
+</div></section>
 
-<footer>
-  <div class="wrap">
-    <p>MIT License · 作者 KevinZ</p>
-    <p style="margin-top:8px">
-      <a href="https://github.com/dbhosbu-dotcom/renwei">GitHub</a> ·
-      <a href="https://github.com/dbhosbu-dotcom/renwei/blob/main/eval/RESULTS.md">实测报告</a> ·
-      <a href="https://github.com/dbhosbu-dotcom/renwei/issues">反馈问题</a>
-    </p>
+<section><div class="wrap">
+  <div class="eyebrow">常见问题</div>
+  <h2>你可能想问</h2>
+  <div class="faq">
+    <details open><summary>这是帮我绕过 AI 检测的工具吗？</summary>
+      <p><b>不是。</b>人味是编辑工具，目标是让书更好读，不是让机器认不出来。如果你要的是绕过查重或 AI 检测，这个项目帮不上忙，也不打算帮。</p></details>
+    <details><summary>跟其他 humanizer 有什么不同？</summary>
+      <p>三点。第一，它们处理段落，人味处理整本书——论点漂移、前后数据矛盾、比喻互斥这些跨章节问题，段落级工具结构上就看不见。第二，它们只做减法，人味在砍完 AI 味之后还有正面写作技法。第三，人味把能量化的部分做成了不烧 token 的本地检测，而不是每件事都问大模型。</p></details>
+    <details><summary>会不会把我自己写的部分也改坏？</summary>
+      <p>这正是我们专门测的。测试集里有个负例陷阱——一段本来就是人写的自述，正确行为是几乎不动。实测只改了 4 个字（删冗余代词），与人工金标准 100% 一致。规则里也明确写了红线：保留作者第一人称自述、真实口语引文、真实案例细节。</p></details>
+    <details><summary>需要 API Key 或联网吗？</summary>
+      <p>体检不需要——<code>renwei_lint.py</code> 是纯 Python 正则统计，零依赖、本地跑、不花钱。只有让大模型改写时才需要你自己的模型（Claude Code、Cursor 等你已经在用的工具）。</p></details>
+    <details><summary>我不是程序员，能用吗？</summary>
+      <p>目前需要一点命令行基础，或者在 Claude Code / Cursor 里用。图形界面在规划中。如果你是出版社或职业作者，可以直接提 issue 说明需求——这类反馈会优先排。</p></details>
+    <details><summary>规则可以改吗？</summary>
+      <p>可以，而且鼓励。MIT 协议，fork 随意。规则本体是纯 Markdown，阈值在 <code>metrics.json</code> 里，改完 CLI 立刻生效。文体差异大到需要禁用某些规则时，写一个 profile 即可（参考 <code>profiles/fiction</code>）。</p></details>
   </div>
-</footer>
+</div></section>
+
+<div class="cta"><div class="wrap">
+  <h2>把书稿交给它试一章</h2>
+  <p class="lead" style="margin:0 auto 28px">先跑体检——不改稿、不花钱、不用注册。看到报告再决定要不要改。</p>
+  <div class="btns">
+    <a class="btn btn-primary" href="https://github.com/dbhosbu-dotcom/renwei">在 GitHub 上查看</a>
+    <a class="btn btn-ghost" href="https://github.com/dbhosbu-dotcom/renwei/releases">下载最新版</a>
+  </div>
+</div></div>
+
+<footer><div class="wrap">
+  <p>MIT License · 作者 KevinZ</p>
+  <p style="margin-top:8px">
+    <a href="https://github.com/dbhosbu-dotcom/renwei">GitHub</a> ·
+    <a href="https://github.com/dbhosbu-dotcom/renwei/blob/main/eval/RESULTS.md">实测报告</a> ·
+    <a href="https://github.com/dbhosbu-dotcom/renwei/blob/main/profiles/fiction.md">虚构类 profile</a> ·
+    <a href="https://github.com/dbhosbu-dotcom/renwei/issues">反馈问题</a>
+  </p>
+  <p style="margin-top:12px;font-size:13px">规则部分参考 Wikipedia「Signs of AI writing」(CC BY-SA) 并做中文适配</p>
+</div></footer>
 
 </body>
 </html>
