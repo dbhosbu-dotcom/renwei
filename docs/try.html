@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>在线试用 — 人味 Renwei | 粘贴书稿，三秒出 AI 味报告</title>
+<meta name="description" content="把你的中文书稿粘进来，立刻看到 AI 味体检报告。完全在浏览器本地运行——不上传、不联网、不需要注册。支持非虚构与小说两套规则。">
+<meta property="og:title" content="在线试用 — 人味 Renwei">
+<meta property="og:description" content="粘贴书稿，三秒出 AI 味报告。完全本地运行，不上传任何内容。">
+<style>
+:root{--bg:#0b0e14;--bg2:#12161f;--bg3:#171c27;--line:#242b3a;--line2:#323b4f;
+ --fg:#e8edf5;--dim:#98a2b6;--dim2:#6b7688;--accent:#ff9645;--accent2:#ffb877;
+ --ok:#4ade80;--bad:#f87171;--warn:#fbbf24;--info:#60a5fa}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--fg);font:16px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:960px;margin:0 auto;padding:0 24px}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--bg3);padding:2px 6px;border-radius:4px;font-size:13px;color:var(--accent2)}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+
+nav{position:sticky;top:0;z-index:50;background:rgba(11,14,20,.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:56px}
+nav .logo{font-weight:700;font-size:18px;letter-spacing:.08em}
+nav .links{display:flex;gap:20px;font-size:14px}
+nav .links a{color:var(--dim)}nav .links a:hover{color:var(--fg);text-decoration:none}
+
+header{padding:48px 0 32px;text-align:center;border-bottom:1px solid var(--line)}
+h1{font-size:36px;font-weight:700;margin-bottom:10px}
+header p{color:var(--dim);font-size:17px;max-width:620px;margin:0 auto}
+.privacy{display:inline-flex;align-items:center;gap:7px;background:rgba(74,222,128,.09);border:1px solid rgba(74,222,128,.28);
+ color:var(--ok);border-radius:20px;padding:6px 16px;font-size:13.5px;margin-top:18px}
+
+main{padding:32px 0 64px}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.seg{display:inline-flex;background:var(--bg2);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{background:none;border:none;color:var(--dim);padding:8px 16px;font-size:14px;cursor:pointer;font-family:inherit;transition:.12s}
+.seg button.on{background:var(--accent);color:#0b0e14;font-weight:600}
+.seg button:not(.on):hover{color:var(--fg)}
+.spacer{flex:1}
+.mini{background:var(--bg2);border:1px solid var(--line);color:var(--dim);border-radius:7px;padding:8px 14px;font-size:13.5px;cursor:pointer;font-family:inherit;transition:.12s}
+.mini:hover{border-color:var(--line2);color:var(--fg)}
+
+textarea{width:100%;min-height:230px;background:var(--bg2);border:1px solid var(--line);border-radius:10px;
+ color:var(--fg);padding:18px;font:15px/1.9 inherit;resize:vertical;outline:none;transition:.12s}
+textarea:focus{border-color:var(--accent)}
+textarea::placeholder{color:var(--dim2)}
+.count{color:var(--dim2);font-size:13px;margin-top:8px;text-align:right}
+
+.go{display:block;width:100%;margin-top:16px;background:var(--accent);color:#0b0e14;border:none;border-radius:9px;
+ padding:15px;font-size:16px;font-weight:700;cursor:pointer;font-family:inherit;transition:.12s}
+.go:hover{background:var(--accent2)}
+.go:disabled{background:var(--bg3);color:var(--dim2);cursor:not-allowed}
+
+#out{margin-top:36px;display:none}
+.score{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:26px;text-align:center;margin-bottom:20px}
+.score .big{font-size:52px;font-weight:800;line-height:1.1}
+.score .lbl{color:var(--dim);font-size:14.5px;margin-top:8px}
+.score .meta{color:var(--dim2);font-size:13px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+
+h2{font-size:21px;margin:28px 0 14px;font-weight:600}
+h2 .sm{font-size:13.5px;color:var(--dim2);font-weight:400;margin-left:8px}
+
+table{width:100%;border-collapse:collapse;font-size:14.5px;background:var(--bg2);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:none}
+th{color:var(--dim2);font-size:12px;letter-spacing:.06em;text-transform:uppercase;background:var(--bg3)}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:2px 9px;border-radius:5px;font-size:12px;font-weight:600}
+.p-ok{background:rgba(74,222,128,.13);color:var(--ok)}
+.p-warn{background:rgba(251,191,36,.13);color:var(--warn)}
+.p-fail{background:rgba(248,113,113,.13);color:var(--bad)}
+.fixrow td{color:var(--dim);font-size:13.5px;padding-top:0;border-bottom:none;line-height:1.7}
+
+.hits{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.hit{background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.28);color:#fca5a5;
+ border-radius:6px;padding:5px 11px;font-size:13.5px}
+.hit b{color:var(--bad);font-weight:600;margin-left:6px}
+.grp{margin-bottom:18px}
+.grp .gh{font-size:13px;color:var(--dim2);letter-spacing:.06em}
+
+.marked{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:20px;
+ font-size:15px;line-height:2.1;max-height:340px;overflow-y:auto;white-space:pre-wrap;word-break:break-word}
+mark{background:rgba(248,113,113,.22);color:#fecaca;border-bottom:1.5px solid var(--bad);
+ border-radius:2px;padding:1px 2px}
+
+.note{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:18px 22px;color:var(--dim);font-size:14.5px;margin-top:20px;line-height:1.85}
+.note b{color:var(--fg)}
+.note.warn{border-color:rgba(255,150,69,.3)}
+.cta{background:var(--bg2);border:1px solid rgba(255,150,69,.3);border-radius:12px;padding:26px;text-align:center;margin-top:28px}
+.cta h3{font-size:20px;margin-bottom:8px}
+.cta p{color:var(--dim);font-size:14.5px;margin-bottom:18px}
+.btn{display:inline-block;padding:12px 26px;border-radius:8px;font-weight:600;font-size:15px;background:var(--accent);color:#0b0e14}
+.btn:hover{background:var(--accent2);text-decoration:none}
+.manual{color:var(--dim);font-size:14px;line-height:1.9}
+footer{padding:36px 0 56px;text-align:center;color:var(--dim2);font-size:13.5px;border-top:1px solid var(--line)}
+footer a{color:var(--dim)}
+@media(max-width:680px){h1{font-size:28px}.score .big{font-size:42px}}
+</style>
+</head>
+<body>
+
+<nav><div class="wrap">
+  <a class="logo" href="./" style="color:var(--fg)">人味 Renwei</a>
+  <div class="links">
+    <a href="./">首页</a>
+    <a href="https://github.com/dbhosbu-dotcom/renwei">GitHub</a>
+  </div>
+</div></nav>
+
+<header><div class="wrap">
+  <h1>在线试用</h1>
+  <p>把你的书稿粘进来，三秒看到 AI 味体检报告。这跟 <code>renwei_lint.py</code> 用的是同一套规则。</p>
+  <div class="privacy">🔒 完全在你的浏览器本地运行 — 不上传、不联网、不存储</div>
+</div></header>
+
+<main><div class="wrap">
+  <div class="bar">
+    <div class="seg" id="prof">
+      <button class="on" data-p="default">非虚构</button>
+      <button data-p="fiction">小说 / 剧本</button>
+    </div>
+    <div class="spacer"></div>
+    <button class="mini" id="demo1">填入 AI 味样例</button>
+    <button class="mini" id="demo2">填入人写样例</button>
+    <button class="mini" id="clr">清空</button>
+  </div>
+
+  <textarea id="txt" placeholder="把一章书稿粘进来……
+
+建议至少 500 字，太短的样本统计意义有限。
+整本书请用命令行版：python cli/renwei_lint.py 书稿.md"></textarea>
+  <div class="count" id="cnt">0 字</div>
+  <button class="go" id="run" disabled>开始体检</button>
+
+  <div id="out"></div>
+</div></main>
+
+<footer><div class="wrap">
+  <p>MIT License · 作者 KevinZ ·
+    <a href="https://github.com/dbhosbu-dotcom/renwei">GitHub</a> ·
+    <a href="./">返回首页</a></p>
+  <p style="margin-top:8px">这是编辑工具，不是绕过 AI 检测的工具</p>
+</div></footer>
+
+<script src="rules.js"></script>
+<script>
+(function(){
+  var R = window.RENWEI_RULES, prof = 'default';
+  var $ = function(id){ return document.getElementById(id); };
+  var txt=$('txt'), out=$('out'), run=$('run'), cnt=$('cnt');
+
+  var AI_SAMPLE = '在当今大健康时代的背景下，甲基化作为一种极其重要的表观遗传调控机制，在基因表达的调控过程中发挥着不可或缺的关键作用。值得注意的是，甲基化不仅是一个复杂的生化过程，而且与多种慢性疾病的发生发展密切相关。\n\n我们需要理解的是，通过摄入富含甲基供体的食物，可以使得体内的甲基化水平得到有效改善。有研究表明，某国际知名机构的实验已经证实了这一点，取得了显著的成效。因此，在专业人士的指导下，选择合理的膳食方案对于维持健康的甲基化状态是十分必要的。\n\n首先，我们要认识到饮食的重要性；其次，运动同样不可忽视；此外，睡眠也扮演着重要的角色。自由基在体内四处游荡，伺机攻击脆弱的细胞膜，试图破坏细胞的完整性——而我们的抗氧化系统则会全力以赴地进行抵抗。\n\n总而言之，甲基化就像一把双刃剑，既能为健康保驾护航，也可能因为失衡而导致各种问题。让我们一起拥抱更健康的生活吧！';
+
+  var HUMAN_SAMPLE = '说实话，我第一次量自己的生物年龄，比实际年龄大了7岁，当时就懵了。\n\n甲基化不改变基因序列，但能决定哪些基因被打开、哪些被关掉。这个开关跟衰老的关系比想象中直接，而饮食就是最直接的调控手段。绿叶菜里的叶酸、甜菜根里的甜菜碱，进入体内直接给甲基化循环供料。缺了这些，标记可能卡在错误的位置。卡久了，衰老加速。\n\n2019年 Fitzgerald 团队让一群中年人吃了8周高甲基供体饮食，参与者的生物年龄平均回退了1.8岁。\n\n1.8岁。不是神话，是数据。\n\n后来我花了半年调作息、改饮食，再测时回到了同龄水平。这半年里最难的不是吃什么，是每天十一点前放下手机。';
+
+  function chars(s){ return s.replace(/\s/g,'').length; }
+  function esc(s){ return s.replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];}); }
+
+  function update(){
+    var n = chars(txt.value);
+    cnt.textContent = n + ' 字' + (n>0 && n<300 ? '（建议 500 字以上，统计更可靠）' : '');
+    run.disabled = n < 20;
+  }
+  txt.addEventListener('input', update);
+
+  $('demo1').onclick=function(){ txt.value=AI_SAMPLE; update(); run.click(); };
+  $('demo2').onclick=function(){ txt.value=HUMAN_SAMPLE; update(); run.click(); };
+  $('clr').onclick=function(){ txt.value=''; update(); out.style.display='none'; };
+
+  Array.prototype.forEach.call($('prof').children, function(b){
+    b.onclick=function(){
+      Array.prototype.forEach.call($('prof').children,function(x){x.classList.remove('on');});
+      b.classList.add('on'); prof=b.dataset.p;
+      if(out.style.display==='block') run.click();
+    };
+  });
+
+  function sentences(t){ return t.split(/[。！？\n]/).filter(function(s){return s.trim();}); }
+
+  function measure(m, text, scale, absolute){
+    var c=0, d=m.detect;
+    try{
+      if(d.type==='literal'){ c = text.split(d.pattern).length-1; }
+      else if(d.type==='regex'){ var g=text.match(new RegExp(d.re,'g')); c=g?g.length:0; }
+      else { var rx=new RegExp(d.re); c=sentences(text).filter(function(s){return rx.test(s);}).length; }
+    }catch(e){ return null; }
+    var sc=function(v){ return v==null?null:(absolute?v:Math.max(1,Math.round(v*scale))); };
+    var nm=sc(m.normal_max), wa=sc(m.warn_at), fa=sc(m.fail_at);
+    var st='OK';
+    if(fa!=null && c>=fa) st='FAIL';
+    else if(wa!=null && c>=wa) st='WARN';
+    else if(nm!=null && c>nm) st='WARN';
+    return {name:m.name, count:c, nm:nm, status:st, fix:m.fix, rule:m.rule};
+  }
+
+  function findPhrases(text){
+    var groups=[];
+    for(var g in R.phrases){
+      var cfg=R.phrases[g];
+      if(prof==='fiction' && cfg.fiction_off) continue;
+      if(prof!=='fiction' && cfg.fiction_only) continue;
+      var hits=[];
+      cfg.list.forEach(function(p){
+        try{
+          var m=text.match(new RegExp(p,'g'));
+          if(m&&m.length) hits.push({t:m[0],n:m.length,re:p});
+        }catch(e){}
+      });
+      if(hits.length){ hits.sort(function(a,b){return b.n-a.n;}); groups.push({g:g,rules:cfg.rules,hits:hits}); }
+    }
+    return groups;
+  }
+
+  function highlight(text, groups){
+    var pats=[];
+    groups.forEach(function(gr){ gr.hits.forEach(function(h){ pats.push(h.re); }); });
+    if(!pats.length) return esc(text);
+    var body=esc(text);
+    var uniq=pats.filter(function(v,i){return pats.indexOf(v)===i;});
+    try{
+      var rx=new RegExp('('+uniq.join('|')+')','g');
+      body=body.replace(rx,'<mark>$1</mark>');
+    }catch(e){}
+    return body;
+  }
+
+  run.onclick=function(){
+    var text=txt.value, n=chars(text);
+    var P=R.profiles[prof];
+    var scale=n/R.basis_chars;
+    var rows=P.metrics.map(function(m){
+      return measure(m,text,scale,R.absolute.indexOf(m.id)>=0);
+    }).filter(Boolean);
+    var groups=findPhrases(text);
+
+    var bad=rows.filter(function(r){return r.status!=='OK';}).length;
+    var phraseTotal=groups.reduce(function(a,gr){
+      return a+gr.hits.reduce(function(b,h){return b+h.n;},0);},0);
+    var per1k=(phraseTotal/Math.max(n,1)*1000);
+
+    var verdict, color, sub;
+    if(bad===0 && phraseTotal===0){ verdict='干净'; color='var(--ok)'; sub='没有检出 AI 腔调标记，量化指标全部达标'; }
+    else if(bad<=1 && per1k<2){ verdict='轻度'; color='var(--warn)'; sub='少量痕迹，逐处改掉即可'; }
+    else if(bad<=3 || per1k<6){ verdict='中度'; color='var(--warn)'; sub='有明显的 AI 写作模式，建议按报告逐条处理'; }
+    else { verdict='重度'; color='var(--bad)'; sub='AI 味浓，建议走完整的砍→改→调→验→读五步'; }
+
+    var h='';
+    h+='<div class="score"><div class="big" style="color:'+color+'">'+verdict+'</div>'
+      +'<div class="lbl">'+sub+'</div>'
+      +'<div class="meta">'+n+' 字 · 检出 AI 腔调标记 '+phraseTotal+' 处（每千字 '+per1k.toFixed(1)+' 处）· '
+      +bad+' 项量化指标超标 · '+P.label+'</div></div>';
+
+    if(groups.length){
+      h+='<h2>检出的 AI 腔调标记<span class="sm">来自 51 条规则里可直接匹配的部分</span></h2>';
+      groups.forEach(function(gr){
+        h+='<div class="grp"><div class="gh">'+gr.g+'　规则 '+gr.rules+'</div><div class="hits">';
+        gr.hits.slice(0,14).forEach(function(x){
+          h+='<span class="hit">'+esc(x.t)+(x.n>1?'<b>×'+x.n+'</b>':'')+'</span>';
+        });
+        h+='</div></div>';
+      });
+    }
+
+    h+='<h2>量化指标<span class="sm">阈值按字数从 13 万字基准线性缩放</span></h2><table>'
+      +'<tr><th>指标</th><th class="n">实测</th><th class="n">正常≤</th><th>状态</th></tr>';
+    rows.forEach(function(r){
+      var cls=r.status==='OK'?'p-ok':(r.status==='WARN'?'p-warn':'p-fail');
+      h+='<tr><td>'+r.name+'</td><td class="n">'+r.count+'</td><td class="n">'+(r.nm==null?'—':r.nm)
+        +'</td><td><span class="pill '+cls+'">'+r.status+'</span></td></tr>';
+      if(r.status!=='OK'&&r.fix) h+='<tr class="fixrow"><td colspan="4">↳ '+esc(r.fix)+'</td></tr>';
+    });
+    h+='</table>';
+
+    if(phraseTotal){
+      h+='<h2>原文标记<span class="sm">红色为检出的 AI 腔调</span></h2><div class="marked">'
+        +highlight(text,groups)+'</div>';
+    }
+
+    h+='<div class="note"><b>这份报告只覆盖能被程序客观判定的部分。</b>以下需要大模型或人工判断，网页版做不到：'
+      +'<div class="manual" style="margin-top:8px">'+P.manual.join(' · ')+'</div></div>';
+
+    if(prof==='default'){
+      h+='<div class="note warn"><b>还有 5 条最关键的规则，任何单章检测都测不出来</b>——论点漂移、'
+        +'前后数据矛盾、承诺对账、比喻意象域冲突、知识幻觉。它们要读完整本书才能发现，'
+        +'比如「第 2 章说 100mg、第 7 章说 30mg」。这正是人味区别于段落级工具的地方。</div>';
+    }
+
+    h+='<div class="cta"><h3>报告只是体检，改稿才是治疗</h3>'
+      +'<p>把 51 条规则接进 Claude Code、Cursor、Codex 等工具，让模型按「砍→改→调→验→读」帮你改完整本书。</p>'
+      +'<a class="btn" href="https://github.com/dbhosbu-dotcom/renwei">在 GitHub 上获取 →</a></div>';
+
+    out.innerHTML=h;
+    out.style.display='block';
+    out.scrollIntoView({behavior:'smooth',block:'start'});
+  };
+
+  update();
+})();
+</script>
+</body>
+</html>

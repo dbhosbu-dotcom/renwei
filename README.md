@@ -50,6 +50,10 @@ renwei/
 └── references/           # 规则原始出处指南
 ```
 
+## 在线试用（不用装）
+
+**[dbhosbu-dotcom.github.io/renwei/try.html](https://dbhosbu-dotcom.github.io/renwei/try.html)** —— 粘贴书稿，三秒出报告。完全在浏览器本地运行，不上传、不联网、不需注册。
+
 ## 快速开始
 
 **跑一次体检（不改稿，无需大模型）：**
