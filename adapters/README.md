@@ -23,7 +23,7 @@
 
 | 工具 | 读取机制 | 装法 | 状态 |
 |------|----------|------|------|
-| **Claude Code** | `AGENTS.md` / `.claude/` skills / commands | 仓库根 `AGENTS.md`，或复制 `claude-code/commands/*` 到 `.claude/commands/` | ✅ 已实测 |
+| **Claude Code** | `AGENTS.md` / `.claude/` skills / commands | 仓库根 `AGENTS.md`，或复制 `claude-code/commands/*` 到 `.claude/commands/` | ✅ 已实测（v3.0.0，[eval 报告](../eval/RESULTS.md)：检测召回 100%） |
 | **Cursor** | `.cursor/rules/*.mdc`（`globs` 自动触发）+ `AGENTS.md` | 把 `cursor/.cursor/` 放到项目根 | ⚪ 理论兼容 |
 | **Codex CLI** | `AGENTS.md`（层级合并） | 仓库根 `AGENTS.md` | ⚪ 理论兼容 |
 | **Grok CLI** | `AGENTS.md` 家族 + `CLAUDE.md` / `.claude/`（skills、rules） | 仓库根 `AGENTS.md`，两种格式都能吃 | ⚪ 理论兼容 |
