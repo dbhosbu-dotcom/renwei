@@ -1,0 +1,74 @@
+# 人味 Renwei — Workbuddy Agent 适配
+# 多 Agent 架构：Scan Agent 先打标记，Polish Agent 再执行修改。
+# 注：字段名请对照你所用 Workbuddy 版本的 schema 微调，本文件为可用模板。
+
+name: renwei
+version: 3.0.0
+description: 为中文书稿去除 AI 写作痕迹，并用正面技法润色（砍→改→调→验→读）。
+entrypoint: pipeline
+
+inputs:
+  manuscript:
+    type: string
+    description: 中文书稿文本或文件路径（Markdown/纯文本）
+    required: true
+  mode:
+    type: enum
+    values: [scan_only, full]
+    default: full
+    description: scan_only 只出诊断报告；full 走完整精修流程
+  domain:
+    type: enum
+    values: [health-nutrition, tech-business, general-nonfiction]
+    default: health-nutrition
+    description: 领域示例包，切换 domains/ 下对应适配示例
+
+outputs:
+  diagnosis:
+    type: table
+    columns: [rule_id, location, snippet, issue_type, metric_status]
+  diff:
+    type: markdown
+    description: 关键改动的 before/after
+  final_prose:
+    type: string
+    description: 可直接使用的终稿
+
+pipeline:
+  - node: scan_agent
+    role: 检测，不改稿
+    loads: [core/rules-scan.md, metrics.json]
+    produces: diagnosis
+    instructions: >
+      运行 core/rules-scan.md 的模式匹配，对照 metrics.json 统计破折号/冒号/三项排比/
+      「不是X而是Y」/拟人化等指标，标 normal/warn/fail，输出诊断表。不修改文本。
+
+  - node: rewrite_agent
+    role: 逐句修复
+    when: mode == full
+    loads: [core/rules-micro.md]
+    consumes: diagnosis
+    instructions: >
+      按诊断表逐处修欧化中文与语法硬伤，给出 before/after。保留作者第一人称自述、
+      真实口语与案例细节，不过度修改；不虚构出处。
+
+  - node: macro_agent
+    role: 篇章与长上下文
+    when: mode == full
+    loads: [core/rules-macro.md]
+    instructions: >
+      调节奏、统一术语/语气/视角、修权重；做长上下文校验：首尾对齐、数据交叉核对、
+      承诺对账、比喻一致、事实核查。
+
+  - node: polish_agent
+    role: 正面润色
+    when: mode == full
+    loads: [core/rules-polish.md]
+    produces: [diff, final_prose]
+    instructions: >
+      用推动感/顶真/信息节奏/白描渲染做加法，产出终稿，并附关键 before/after。
+
+guardrails:
+  - 不改作者第一人称自述、真实口语引文、真实案例细节
+  - 不虚构数据或出处；找不到出处的漂亮数据宁可删
+  - 保留真实医疗急症信号与药物相互作用提示

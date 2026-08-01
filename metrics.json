@@ -1,0 +1,133 @@
+{
+  "schema_version": "1.0",
+  "skill": "renwei",
+  "skill_version": "2.2.0",
+  "description_zh": "从 SKILL.md 规则 7、21、31、34、37、38、43、44-51 中抽取的可量化阈值字典。供确定性 lint 工具（正则/统计，不依赖大模型）消费，用于生成'违规报告'。",
+  "basis_chars": 130000,
+  "notes": "凡标注 scope=book 的指标，阈值以 basis_chars（约13万字）为基准，实际检测时按 (实际字数 / 130000) 线性缩放。scope=sentence / scope=paragraph 的指标为局部规则。detect.regex 为参考检测式，多为 Python re 语法；grep 版本见 SKILL.md 操作流程。",
+  "metrics": [
+    {
+      "id": "em_dash_overuse",
+      "rule": 44,
+      "name_zh": "破折号滥用",
+      "scope": "book",
+      "detect": { "type": "literal_count", "pattern": "——" },
+      "thresholds": { "normal_max": 120, "warn_at": 200, "fail_at": 400 },
+      "healthy_per_1000_chars_max": 1.0,
+      "fix_hint": "句中「——X——」→「，X，」；句末「——X」→「。X」；仅真正强调/反义时保留，每章≤3处"
+    },
+    {
+      "id": "strawman_negation_density",
+      "rule": 45,
+      "name_zh": "不是X而是Y密度",
+      "scope": "book",
+      "detect": { "type": "regex_count", "regex": "不是[^，。]{1,20}[，,]?而是" },
+      "thresholds": { "normal_max": 30, "warn_at": 50, "fail_at": 80 },
+      "fix_hint": ">50 时将其中≥30%改为直接陈述；优先清理连续两段都出现的"
+    },
+    {
+      "id": "box_template_rigidity",
+      "rule": [7, 46],
+      "name_zh": "30秒读懂框模板僵化",
+      "scope": "book",
+      "detect": { "type": "manual_or_structural", "note": "统计各'30秒读懂框'开头句式类型分布" },
+      "distribution_target_pct": { "结论式": 30, "问句式": 30, "工具式": 20, "引用式": 10, "警告式": 5 },
+      "question_ratio_pct": { "min": 25, "max": 35, "fail_below": 10 },
+      "same_template_fail_pct": 80,
+      "fix_hint": "每5-7个框切换一种开头格式；问句率维持25-35%"
+    },
+    {
+      "id": "transition_cadence_repetition",
+      "rule": 47,
+      "name_zh": "下一章我们…过渡雷同",
+      "scope": "book",
+      "detect": { "type": "regex_count", "regex": "下一(章|周|节|部分)[^。]{0,6}我们" },
+      "thresholds": { "normal_max": 3, "fail_at": 8 },
+      "fix_hint": "改用自然过渡/设问过渡/结尾留钩子"
+    },
+    {
+      "id": "colon_density",
+      "rule": 49,
+      "name_zh": "冒号密度/标题:解释模式",
+      "scope": "book",
+      "detect": { "type": "literal_count", "pattern": "：", "exclude": ["表头", "副标题", "引语引导"] },
+      "thresholds": { "normal_max": 800, "warn_at": 1000, "fail_at": 1500 },
+      "fix_hint": "「X：Y」→「X是Y」或「X。Y」；保留副标题/引语引导"
+    },
+    {
+      "id": "rule_of_three_overuse",
+      "rule": 50,
+      "name_zh": "三项排比滥用",
+      "scope": "book",
+      "detect": { "type": "regex_count", "regex": "[^，。、]+、[^，。、]+、[^，。、]+[，。]" },
+      "thresholds": { "normal_max": 350, "warn_at": 500, "fail_at": 700 },
+      "healthy_pct_of_sentences_max": 5,
+      "fix_hint": "同段≥2组三项排比→砍1组；让三项排比成为亮点而非常态"
+    },
+    {
+      "id": "human_warmth_density",
+      "rule": [48, 51],
+      "name_zh": "人味密度",
+      "scope": "book",
+      "direction": "higher_is_human",
+      "signals": [
+        { "id": "anecdote_lead", "name_zh": "有一次/有一回类插曲", "regex": "有一(次|回)", "human_range": [8, 15], "ai_range": [0, 3] },
+        { "id": "candor_marker", "name_zh": "说实话/讲真/老实说", "regex": "说实话|讲真|老实说", "human_range": [5, 10], "ai_range": [0, 3] },
+        { "id": "first_person_story_opening", "name_zh": "第一人称故事引子", "regex": "有位(读者|妈妈|患者)|我遇到(过|的)", "human_range": [12, 25], "ai_max": 10, "ai_fail_below": 8, "overuse_above": 40 },
+        { "id": "exclamation", "name_zh": "感叹号", "pattern": "！", "human_range": [30, 60], "ai_max": 10 },
+        { "id": "concrete_detail", "name_zh": "真实细节", "regex": "门诊|凌晨三点|地铁上", "human_range": [5, 10] }
+      ],
+      "fix_hint": "每章至少一个第一人称插曲；指令句末适当加感叹号；只写真发生过的事"
+    },
+    {
+      "id": "de_zi_chain",
+      "rule": 21,
+      "name_zh": "欧化「的」字长定语链",
+      "scope": "sentence",
+      "detect": { "type": "regex_flag", "regex": "的[^，。；]*的[^，。；]*的" },
+      "thresholds": { "de_per_sentence_max": 3, "single_attributive_chars_max": 15 },
+      "fix_hint": "长定语拆短句；动作→结果流水句代替「关于…的…」"
+    },
+    {
+      "id": "sentence_length_rhythm",
+      "rule": 31,
+      "name_zh": "句式长短节奏",
+      "scope": "paragraph",
+      "detect": { "type": "consecutive_long", "sentence_len_chars_gt": 25, "consecutive_gt": 3 },
+      "fix_hint": "连续3句超过25字必拆；重要结论用≤12字短句"
+    },
+    {
+      "id": "structural_weight_balance",
+      "rule": 34,
+      "name_zh": "结构权重配比",
+      "scope": "book",
+      "targets_pct": { "core_argument_min": 60, "background_definition_max": 15 },
+      "fix_hint": "核心论点/实操方案≥60%篇幅；背景/概念定义≤15%"
+    },
+    {
+      "id": "metaphor_domain_consistency",
+      "rule": 37,
+      "name_zh": "比喻意象域一致性",
+      "scope": "book",
+      "targets": { "core_metaphors_max": 3, "image_domains_max": 3 },
+      "fix_hint": "全书核心比喻≤3且来自同一意象域，反复深化而非每章换新"
+    },
+    {
+      "id": "anthropomorphism",
+      "rule": 38,
+      "name_zh": "过度拟人化",
+      "scope": "book",
+      "detect": { "type": "regex_count", "regex": "试图|想要|察觉|担心|意识到|全力以赴|伺机|游荡|决心|扮演.{0,4}角色|发挥.{0,4}作用" },
+      "thresholds": { "allowed_max": 2 },
+      "fix_hint": "「X试图/想要/担心/决定」→「X导致/引起/触发/抑制/加速」；全书拟人化≤2处"
+    },
+    {
+      "id": "plain_vs_vivid_ratio",
+      "rule": 43,
+      "name_zh": "白描与渲染配比",
+      "scope": "chapter",
+      "targets_pct": { "plain_baimiao": 70, "vivid_xuanran": 30 },
+      "fix_hint": "科普书每章约70%白描+30%渲染；渲染太多变鸡汤，白描太多变教材"
+    }
+  ]
+}

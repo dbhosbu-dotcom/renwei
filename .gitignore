@@ -1,0 +1,11 @@
+# macOS
+.DS_Store
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+# 临时
+/tmp/
+*.tmp
+PUBLISH.md
