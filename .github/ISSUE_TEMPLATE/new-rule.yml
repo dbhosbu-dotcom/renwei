@@ -1,0 +1,47 @@
+name: ✍️ 提议新规则
+description: 发现了新的 AI 写作模式
+title: "[rule] 规则名"
+labels: ["new-rule"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        门槛：需满足至少两项 —— 高频出现(≥5次) / 模式性缺陷 / 有明确改写路径 / 跨文体适用。
+        **不接受**「我不喜欢这个词」或现有规则能覆盖的变体。
+
+  - type: input
+    id: name
+    attributes:
+      label: 规则名称
+    validations: {required: true}
+  - type: textarea
+    id: feature
+    attributes:
+      label: 特征
+      placeholder: 一句话说清这个毛病长什么样
+    validations: {required: true}
+  - type: textarea
+    id: example
+    attributes:
+      label: AI 写 / 人写 对照
+      render: text
+    validations: {required: true}
+  - type: textarea
+    id: fix
+    attributes:
+      label: 改法（3-5 条具体步骤）
+    validations: {required: true}
+  - type: checkboxes
+    id: threshold
+    attributes:
+      label: 满足哪些门槛
+      options:
+        - label: 高频出现（同一本书稿或同类文本中 ≥5 次）
+        - label: 模式性缺陷，不是单句个例
+        - label: 有明确的改写路径，不是简单删除
+        - label: 跨文体适用，不限于健康/营养类
+  - type: input
+    id: where
+    attributes:
+      label: 你在哪类文本里发现的
+      placeholder: 例如 GPT 写的商业书稿 / Claude 写的科普章节

@@ -1,0 +1,43 @@
+name: 📊 提交 baseline 实测数据
+description: 用未加载本 skill 的裸模型跑测试集 —— 这是项目目前最缺的东西
+title: "[baseline] 模型名"
+labels: ["baseline", "help wanted"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        我们没有「加 skill vs 不加 skill」的对照数据——因为跑测试的模型已加载 skill，无法自证 baseline。
+        强行填数就是编造（正好违反规则 39）。所以这一列一直空着，等你来填。
+
+  - type: input
+    id: model
+    attributes:
+      label: 模型
+      placeholder: 例如 GPT-5 / Gemini 3 Pro / DeepSeek-V3 / Qwen3-Max
+    validations: {required: true}
+
+  - type: textarea
+    id: prompt
+    attributes:
+      label: 你用的完整提示词
+      description: 必填，否则无法复现
+      render: text
+    validations: {required: true}
+
+  - type: textarea
+    id: outputs
+    attributes:
+      label: 输出（JSONL）
+      description: |
+        对 eval/cases.jsonl 里每条 ai_text 跑一遍。格式：
+        {"id":"health-01","output":"模型输出的终稿"}
+      render: json
+    validations: {required: true}
+
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: 确认
+      options:
+        - label: 该模型**未**加载人味的任何规则文件（这是 baseline 的前提）
+          required: true

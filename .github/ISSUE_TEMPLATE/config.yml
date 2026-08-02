@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 在线试用（不用装）
+    url: https://dbhosbu-dotcom.github.io/renwei/try.html
+    about: 粘贴书稿三秒出报告，完全本地运行
+  - name: 先看贡献指南
+    url: https://github.com/dbhosbu-dotcom/renwei/blob/main/CONTRIBUTING.md
+    about: 提规则或数据前建议先读，避免白写

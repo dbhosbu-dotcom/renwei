@@ -1,0 +1,27 @@
+name: 🔌 平台实测反馈
+description: 在某个 agent 工具上装成功或失败了？帮我们把兼容性表的 ⚪ 转成 ✅
+title: "[platform] 工具名"
+labels: ["compatibility"]
+body:
+  - type: input
+    id: tool
+    attributes:
+      label: 工具与版本
+      placeholder: 例如 Cursor 1.8 / Codex CLI 0.4 / Grok CLI / Hermes Agent
+    validations: {required: true}
+  - type: dropdown
+    id: result
+    attributes:
+      label: 结果
+      options: ["✅ 正常工作", "⚠️ 部分工作", "❌ 装不上"]
+    validations: {required: true}
+  - type: textarea
+    id: how
+    attributes:
+      label: 你怎么装的
+      placeholder: 放了哪个文件到哪个位置
+    validations: {required: true}
+  - type: textarea
+    id: detail
+    attributes:
+      label: 问题详情（如果没全部正常）
